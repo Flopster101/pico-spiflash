@@ -1,0 +1,2 @@
+# pico-spiflash custom bulk programmer (VID 1209, PID 5050)
+SUBSYSTEM=="usb", ATTR{idVendor}=="1209", ATTR{idProduct}=="5050", MODE="0666"
