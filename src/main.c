@@ -125,7 +125,7 @@ static void handle_spi_xfer(const struct pico_spi_req *req) {
 	uint32_t rx_len = req->a1;
 	uint32_t timeout = req->a2;
 	uint8_t buf[512];
-	static uint8_t dma_buf[2][512];
+	static uint8_t dma_buf[2][SPI_FLASH_DMA_CHUNK];
 
 	if (tx_len > PICO_SPI_MAX_XFER || rx_len > PICO_SPI_MAX_READ) {
 		send_error(req->cmd, req->seq, PICO_SPI_ERR_LEN, 0);

@@ -10,6 +10,8 @@
 #define PIN_SPI_TX 3u
 #define PIN_SPI_RX 4u
 
+#define SPI_FLASH_DMA_CHUNK 4096u
+
 void spi_flash_init(void);
 uint32_t spi_flash_set_config(uint32_t speed_hz, uint8_t mode);
 void spi_flash_cs_low(void);

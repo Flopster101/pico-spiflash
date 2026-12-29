@@ -14,7 +14,7 @@
 #define SPI_INST spi0
 #define DEFAULT_SPI_HZ (25u * 1000u * 1000u)
 #define MIN_SPI_HZ 2000u
-#define SPI_DMA_MAX_CHUNK 512u
+#define SPI_DMA_MAX_CHUNK SPI_FLASH_DMA_CHUNK
 
 static int dma_tx_ch = -1;
 static int dma_rx_ch = -1;
