@@ -30,6 +30,8 @@ struct pico_spiflash_data {
 	struct libusb_context *libusb_ctx;
 	struct libusb_device_handle *libusb_handle;
 	uint16_t seq;
+	bool status_cached;
+	uint8_t cached_status;
 };
 
 static const struct dev_entry devs_pico_spiflash[] = {
@@ -199,6 +201,13 @@ static int pico_spi_command(const struct flashctx *flash, unsigned int writecnt,
 			    unsigned char *readarr) {
 	struct pico_spiflash_data *data = flash->mst->spi.data;
 
+	if (writecnt == 1 && readcnt == 1 && writearr[0] == 0x05 && data->status_cached) {
+		readarr[0] = data->cached_status;
+		data->status_cached = false;
+		return 0;
+	}
+	data->status_cached = false;
+
 	if (writecnt > PICO_SPI_MAX_XFER || readcnt > PICO_SPI_MAX_READ) {
 		return SPI_INVALID_LENGTH;
 	}
@@ -226,6 +235,10 @@ static int pico_spi_command(const struct flashctx *flash, unsigned int writecnt,
 	struct pico_spi_rsp rsp;
 	int ret = pico_transact(data, &req, writearr, writecnt, readcnt, readarr,
 				timeout_ms, &rsp);
+	if (ret == 0 && (flags & PICO_SPI_FLAG_POLL_WIP)) {
+		data->status_cached = true;
+		data->cached_status = (uint8_t)rsp.value;
+	}
 	return ret == 0 ? 0 : SPI_GENERIC_ERROR;
 }
 
@@ -242,6 +255,7 @@ static int pico_spi_multicommand_slow(const struct flashctx *flash, struct spi_c
 
 static int pico_spi_multicommand(const struct flashctx *flash, struct spi_command *cmds) {
 	struct pico_spiflash_data *data = flash->mst->spi.data;
+	data->status_cached = false;
 	size_t count = 0;
 	uint32_t tx_total = 0;
 	uint32_t rx_total = 0;
@@ -329,6 +343,10 @@ static int pico_spi_multicommand(const struct flashctx *flash, struct spi_comman
 			}
 		}
 	}
+	if (ret == 0 && (flags & PICO_SPI_FLAG_POLL_WIP)) {
+		data->status_cached = true;
+		data->cached_status = (uint8_t)rsp.value;
+	}
 
 	free(payload);
 	free(rx_buf);
@@ -344,6 +362,7 @@ static int pico_spi_write_256(struct flashctx *flash, const uint8_t *buf,
 	if (len == 0) {
 		return 0;
 	}
+	data->status_cached = false;
 
 	if ((chip->feature_bits & (FEATURE_ADDR_2BYTE | FEATURE_4BA_EAR_ANY)) ||
 	    page_size == 0 || page_size > PICO_SPI_MAX_PAGE_SIZE) {
@@ -452,7 +471,7 @@ static int parse_spispeed(const char *str, uint32_t *out_hz) {
 static const struct spi_master spi_master_pico_spiflash = {
 	.features = SPI_MASTER_4BA,
 	.io_voltage = 3300,
-	.max_data_read = MAX_DATA_READ_UNLIMITED,
+	.max_data_read = PICO_SPI_MAX_READ,
 	.max_data_write = MAX_DATA_WRITE_UNLIMITED,
 	.command = pico_spi_command,
 	.multicommand = pico_spi_multicommand,

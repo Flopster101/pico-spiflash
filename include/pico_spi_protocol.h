@@ -35,8 +35,8 @@ enum pico_spi_status {
 #define PICO_SPI_FLAG_POLL_WIP 0x01u
 
 #define PICO_SPI_MAX_XFER (64u * 1024u)
-#define PICO_SPI_MAX_READ (64u * 1024u)
-#define PICO_SPI_MAX_PROGRAM (16u * 1024u)
+#define PICO_SPI_MAX_READ (1024u * 1024u)
+#define PICO_SPI_MAX_PROGRAM (64u * 1024u)
 #define PICO_SPI_MAX_PAGE_SIZE 1024u
 
 #define PICO_SPI_BATCH_MAX_FRAMES 32u
