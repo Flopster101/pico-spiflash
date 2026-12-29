@@ -24,3 +24,17 @@ sudo cp udev/99-pico-spiflash.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=usb
 ```
+
+## Usage
+
+Example commands:
+
+```sh
+flashrom-pico -p pico_spiflash:spispeed=25M -r dump.bin
+flashrom-pico -p pico_spiflash:spispeed=25M -w firmware.bin
+flashrom-pico -p pico_spiflash:spispeed=25M -v firmware.bin
+```
+
+`spispeed` sets the SPI clock and accepts integer values with `Hz`, `kHz`,
+`MHz`, `k`, or `M` suffixes. Default is 25 MHz. `spimode=0..3` and
+`serial=<usb-serial>` are also supported.
